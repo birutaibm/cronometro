@@ -1,3 +1,4 @@
+
 name: Release
 
 on:
@@ -18,10 +19,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
 
       - run: npm ci
 
-      - run: npm run electron:build
+      - name: Validate version
+        run: |
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+
+          if [ "$PACKAGE_VERSION" != "$TAG_VERSION" ]; then
+            echo "Version mismatch!"
+            echo "package.json: $PACKAGE_VERSION"
+            echo "Git tag: $TAG_VERSION"
+            exit 1
+          fi
+
+      - name: Build Electron
+        run: npm run electron:build -- --publish never
 
       - name: Publish Release
         env:
@@ -29,4 +44,5 @@ jobs:
         run: |
           gh release create "${GITHUB_REF_NAME}" \
             dist/*.AppImage \
+            --title "Cronometro ${GITHUB_REF_NAME}" \
             --generate-notes
