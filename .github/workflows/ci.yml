@@ -27,7 +27,7 @@ jobs:
         run: npm run electron:build
 
       - name: Test Coverage
-        run: npm test:coverage
+        run: npm run test:coverage
 
       - name: E2E Test
-        run: npm test:integration
+        run: npm run test:integration
